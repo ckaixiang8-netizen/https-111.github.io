@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>trivago AI 行銷自動化：專業深度實作版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --trivago-blue: #007faf; --trivago-orange: #f48f00; --trivago-red: #c94a38; }
+        .bg-trivago { background-color: var(--trivago-blue); }
+        .text-trivago { color: var(--trivago-blue); }
+        .sidebar-item.active { background-color: rgba(255,255,255,0.1); border-left: 4px solid var(--trivago-orange); }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* 電子書頁面切換 */
+        .book-page { display: none; min-height: 500px; }
+        .book-page.active { display: block; animation: slideIn 0.3s ease-in-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+<div class="flex h-screen overflow-hidden">
+    <!-- 左側導覽列 -->
+    <aside class="w-80 bg-slate-900 text-white flex flex-col shadow-2xl z-50">
+        <div class="p-8 border-b border-slate-800">
+            <div class="text-3xl font-black italic">
+                <span class="text-blue-400">tri</span><span>va</span><span class="text-orange-400">go</span>
+            </div>
+            <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-2">Marketing Strategy & Automation</p>
+        </div>
+        <nav class="flex-1 py-6 overflow-y-auto">
+            <a href="#" onclick="show('sec1')" class="sidebar-item active block px-8 py-4" id="m-sec1"><i class="fas fa-chart-pie mr-3 text-blue-400"></i> 1. TA 深度行為分析</a>
+            <a href="#" onclick="show('sec3')" class="sidebar-item block px-8 py-4" id="m-sec3"><i class="fas fa-user-plus mr-3 text-orange-400"></i> 2 & 3. 高轉化採集頁</a>
+            <a href="#" onclick="show('sec4')" class="sidebar-item block px-8 py-4 relative" id="m-sec4">
+                <i class="fas fa-envelope-open-text mr-3 text-red-400"></i> 4. 個人化自動回覆
+                <span id="mailDot" class="hidden absolute right-6 top-5 w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+            </a>
+            <a href="#" onclick="show('sec2')" class="sidebar-item block px-8 py-4" id="m-sec2"><i class="fas fa-book mr-3 text-green-400"></i> 10 頁電子書內容</a>
+            <a href="#" onclick="show('sec5')" class="sidebar-item block px-8 py-4" id="m-sec5"><i class="fas fa-layer-group mr-3 text-purple-400"></i> 5. 銷售頁面文案</a>
+            <a href="#" onclick="show('sec6')" class="sidebar-item block px-8 py-4" id="m-sec6"><i class="fas fa-ad mr-3 text-yellow-400"></i> 6. 跨平台廣告矩陣</a>
+        </nav>
+    </aside>
+
+    <!-- 右側主要內容區 -->
+    <main class="flex-1 overflow-y-auto">
+        
+        <!-- 1. TA 分析 -->
+        <section id="sec1" class="content-section active p-16 max-w-6xl">
+            <h2 class="text-5xl font-black mb-6">1. 針對目標客群的深度行為分析</h2>
+            <p class="text-slate-500 mb-12 text-lg">在自動化行銷之前，我們必須精準定義誰在看。透過 trivago 2026 的使用者大數據，我們鎖定以下三類高價值客群：</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-t-4 border-blue-500">
+                    <h3 class="text-xl font-bold mb-4">數位遊牧小資族 (Digital Nomads)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        這群人平均年齡 22-32 歲，是 trivago 最活躍的客群。他們不僅僅是尋找便宜，更在乎「居住品質與預算的完美平衡」。
+                        <br><br><strong>決策特徵：</strong> 他們會開啟超過 8 個分頁進行交叉對比，對「限時折扣」極度敏感，並高度依賴 4.5 顆星以上的真實評論。
+                    </p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-t-4 border-slate-700">
+                    <h3 class="text-xl font-bold mb-4">商務決策菁英 (Business Travelers)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        年齡 30-50 歲，差旅由公司報帳。他們在乎的不是價格，而是「時間效率」與「穩定性」。
+                        <br><br><strong>決策特徵：</strong> 搜尋時會優先勾選「鄰近市中心」與「含早餐」。他們需要一鍵生成符合財務規範的憑證，且對忠誠度計畫有高度興趣。
+                    </p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-t-4 border-orange-500">
+                    <h3 class="text-xl font-bold mb-4">家庭旅行支柱 (Family Planners)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        一人決定，全家享受。這類客群通常在連假前 3 個月就開始規劃，重視「安全性」與「空間感」。
+                        <br><br><strong>決策特徵：</strong> 會特別過濾具有親子設施、室外泳池或連通房型的飯店。他們對「組合優惠套裝」具有極高的點擊轉化率。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 名單採集頁 -->
+        <section id="sec3" class="content-section p-16">
+            <div class="max-w-4xl mx-auto bg-white rounded-[40px] shadow-2xl overflow-hidden flex">
+                <div class="hidden md:block w-1/2 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80')"></div>
+                <div class="p-16 w-full md:w-1/2">
+                    <div class="bg-blue-100 text-blue-600 text-[10px] font-black px-3 py-1 rounded-full w-max mb-4 uppercase">Free Exclusive Content</div>
+                    <h2 class="text-4xl font-black mb-6 leading-tight">掌握 AI 時代的<br><span class="text-blue-600 italic">訂房致富學</span></h2>
+                    <p class="text-slate-500 mb-8 leading-relaxed">我們分析了全球 190 國、超過 250 萬間飯店的價格變動曲線，將其濃縮為 10 頁的核心策略。現在留下資料，這份價值 $499 的報告將免費送至您的信箱。</p>
+                    <form onsubmit="handleLead(event)" class="space-y-4">
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-4 top-5 text-slate-400"></i>
+                            <input type="text" id="nameInput" placeholder="您的姓名 / 暱稱" class="w-full p-4 pl-12 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 transition" required>
+                        </div>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-4 top-5 text-slate-400"></i>
+                            <input type="email" id="emailInput" placeholder="最佳聯絡 Email" class="w-full p-4 pl-12 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 transition" required>
+                        </div>
+                        <button type="submit" class="w-full py-5 bg-orange-500 text-white font-black text-lg rounded-xl hover:bg-orange-600 transition shadow-xl transform active:scale-95">立即發送至我的信箱</button>
+                    </form>
+                    <p class="mt-6 text-[10px] text-slate-400 text-center uppercase tracking-widest italic">100% Privacy Guaranteed. No Spam.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 自動回覆互動信箱 -->
+        <section id="sec4" class="content-section p-16">
+            <h2 class="text-4xl font-black mb-8">4. 行銷自動化：個人化回覆鏈</h2>
+            <p class="text-slate-500 mb-10">這是行銷漏斗中最關鍵的一步：**即時回饋**。系統會在獲取名單後的 1.5 秒內自動觸發此郵件。</p>
+            
+            <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl border flex flex-col h-[650px] overflow-hidden">
+                <div class="bg-slate-800 p-4 text-white flex justify-between px-10 items-center">
+                    <div class="flex gap-2">
+                        <div class="w-3 h-3 bg-red-400 rounded-full"></div>
+                        <div class="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                        <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                    </div>
+                    <span class="text-xs font-mono opacity-50">Trivago_Automation_Service_V3</span>
+                </div>
+                <div class="flex flex-1 overflow-hidden">
+                    <!-- 郵件列表 -->
+                    <div class="w-1/3 border-r bg-slate-50 overflow-y-auto" id="inboxList">
+                        <div class="p-10 text-center text-slate-400 italic mt-20" id="inboxEmpty">
+                            <i class="fas fa-inbox text-4xl mb-4 opacity-20"></i>
+                            <p>等待名單採集觸發...</p>
+                        </div>
+                        <div onclick="openEmail()" id="newEmail" class="hidden p-6 border-b cursor-pointer hover:bg-white bg-blue-50 border-l-4 border-blue-600">
+                            <div class="flex justify-between text-[10px] text-blue-600 font-bold mb-1 uppercase">
+                                <span>trivago Team</span>
+                                <span>Just Now</span>
+                            </div>
+                            <p class="text-sm font-black text-slate-800 truncate">您的 2026 AI 訂房秘笈已送達！</p>
+                            <p class="text-xs text-slate-500 truncate mt-1">哈囉！感謝您對 trivago 的支持...</p>
+                        </div>
+                    </div>
+                    <!-- 郵件內容 -->
+                    <div class="w-2/3 p-12 overflow-y-auto" id="inboxContent">
+                        <div id="contentPlaceholder" class="h-full flex items-center justify-center text-slate-300 flex-col">
+                            <p>請從左側點選郵件展開內容</p>
+                        </div>
+                        <div id="emailDetail" class="hidden">
+                            <div class="border-b pb-6 mb-8">
+                                <h3 class="text-2xl font-black text-slate-800 mb-2">【專屬下載】您的全球飯店比價白皮書</h3>
+                                <div class="flex items-center gap-2 text-xs text-slate-500">
+                                    <img src="https://ui-avatars.com/api/?name=TV&background=007faf&color=fff" class="w-6 h-6 rounded-full">
+                                    <span>trivago Marketing (ai-support@trivago.com)</span>
+                                </div>
+                            </div>
+                            <div class="space-y-6 text-slate-700 leading-relaxed">
+                                <p>親愛的 <span id="clientName" class="font-bold text-blue-600 underline">讀者</span>，您好：</p>
+                                <p>歡迎加入 trivago 的智慧旅行社群！我們深知在資訊爆炸的時代，找到真正物超所值的飯店是多麼耗時。因此，我們利用 AI 模型分析了 2026 年的旅遊市場動態，為您整理出這份實戰攻略。</p>
+                                <p>這份指南將直接幫助您解決以下三大難題：</p>
+                                <ul class="list-disc ml-6 space-y-2 font-medium">
+                                    <li>如何辨識飯店在促銷活動中的「先提價再打折」陷阱。</li>
+                                    <li>利用 trivago 的過濾機制排除 90% 的無效資訊。</li>
+                                    <li>在旺季期間依然能找到「隱藏版」空房的特殊技巧。</li>
+                                </ul>
+                                <div class="bg-slate-100 p-6 rounded-xl border-2 border-dashed border-slate-300 text-center">
+                                    <p class="text-sm font-bold mb-4">點擊下方按鈕即可立即在線上翻閱 10 頁電子書內容：</p>
+                                    <button onclick="show('sec2')" class="px-10 py-4 bg-blue-600 text-white font-black rounded-lg shadow-lg hover:bg-blue-700 hover:scale-105 transition">進入互動閱讀模式</button>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-12">此郵件由自動化系統發出，無需回覆。trivago 尊重您的隱私，您可以隨時在下方取消訂閱。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 10 頁電子書內容 -->
+        <section id="sec2" class="content-section p-16 bg-slate-800 min-h-screen">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex justify-between items-center text-white mb-8">
+                    <div>
+                        <h2 class="text-2xl font-black">2026 AI 訂房秘笈：專業版</h2>
+                        <p class="text-xs opacity-50">互動式電子書展示</p>
+                    </div>
+                    <div class="bg-blue-600 px-4 py-1 rounded text-xs font-mono" id="pageNumDisplay">PAGE 01 / 10</div>
+                </div>
+
+                <!-- 電子書容器 -->
+                <div class="bg-white rounded-2xl shadow-2xl min-h-[600px] flex flex-col p-16 relative overflow-hidden">
+                    
+                    <!-- 第 1 頁 -->
+                    <div class="book-page active text-center flex flex-col justify-center h-full" id="p1">
+                        <div class="text-orange-500 font-black tracking-widest mb-4 uppercase">Standard Edition 2026</div>
+                        <h1 class="text-6xl font-black text-slate-900 leading-tight mb-8">智慧比價<br>與行銷自動化</h1>
+                        <p class="text-slate-500 max-w-md mx-auto leading-relaxed">這不是一本普通的訂房指南，這是一份透過大數據解析 trivago 生態系的商業策略報告。</p>
+                        <div class="mt-20 flex justify-center gap-10 opacity-30">
+                            <i class="fas fa-plane text-4xl"></i>
+                            <i class="fas fa-hotel text-4xl"></i>
+                            <i class="fas fa-globe text-4xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- 第 2 頁 -->
+                    <div class="book-page" id="p2">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">02. 為何價格總是變動？</h3>
+                        <p class="text-slate-700 leading-loose mb-6">飯店業採用的是「動態定價 (Dynamic Pricing)」。當系統偵測到某一地區的搜尋熱度上升，或飯店住房率達到 70% 的臨界點時，演算法會自動調漲 15%-25% 的價格。</p>
+                        <div class="bg-blue-50 p-6 rounded-2xl">
+                            <p class="font-bold text-blue-800 mb-2"><i class="fas fa-lightbulb mr-2"></i> 核心策略：</p>
+                            <p class="text-sm text-blue-700">不要在當地時間下午 6 點到 9 點進行搜尋，這是流量最高峰。利用自動化工具設定「價格追蹤」，在非高峰時段下訂能節省可觀預算。</p>
+                        </div>
+                    </div>
+
+                    <!-- 第 3 頁 -->
+                    <div class="book-page" id="p3">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">03. 破解 trivago 排序規則</h3>
+                        <p class="text-slate-700 leading-loose mb-6">你看到的「推薦排序」並不等於「最低價格」。那是根據飯店的廣告競價 (Bidding) 與轉化率加權後的結果。</p>
+                        <p class="text-slate-700 leading-loose mb-6">要看透真相，你必須手動調整篩選器：</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3 bg-slate-50 p-4 rounded-xl border-l-4 border-orange-500">
+                                <span class="font-black text-orange-500">A</span>
+                                <span><strong>鎖定評分 8.2 以上：</strong> 這是性價比的最佳折衷點。</span>
+                            </li>
+                            <li class="flex items-start gap-3 bg-slate-50 p-4 rounded-xl border-l-4 border-orange-500">
+                                <span class="font-black text-orange-500">B</span>
+                                <span><strong>過濾稅後價格：</strong> 避免在結帳頁面看到額外的 15% 服務費。</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 第 4 頁 -->
+                    <div class="book-page" id="p4">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">04. 行銷自動化的角色</h3>
+                        <p class="text-slate-700 leading-loose mb-6">為什麼我們會發送這本電子書？這就是「內容行銷 (Content Marketing)」的自動化。透過提供高價值資訊，我們建立了品牌信任感，並將您從一般訪客轉化為忠誠用戶。</p>
+                        <div class="p-6 border-2 border-dashed border-blue-200 rounded-2xl italic text-slate-500">
+                            「最好的行銷不是推銷產品，而是教育客戶如何更聰明地消費。」
+                        </div>
+                    </div>
+
+                    <!-- 第 5 頁 -->
+                    <div class="book-page" id="p5">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">05. AI 助理的實戰應用</h3>
+                        <p class="text-slate-700 leading-loose mb-6">在 2026 年，您可以利用大型語言模型 (LLM) 來優化住宿體驗：</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-5 bg-slate-900 text-white rounded-xl">
+                                <p class="font-bold text-orange-400 mb-2">評論摘要化</p>
+                                <p class="text-xs opacity-70">讓 AI 直接分析最近 100 則評論，找出飯店是否有「隔音差」或「空調不冷」的隱藏缺點。</p>
+                            </div>
+                            <div class="p-5 bg-slate-900 text-white rounded-xl">
+                                <p class="font-bold text-orange-400 mb-2">自動化比價</p>
+                                <p class="text-xs opacity-70">設定腳本在 24 小時內監控 trivago 價格，一旦跌破您的預算目標，立即推送通知。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第 6 頁 -->
+                    <div class="book-page" id="p6">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">06. 飯店隱藏服務清單</h3>
+                        <p class="text-slate-700 leading-loose mb-6">透過 trivago 的設施過濾，你可以挖掘出那些不被注意但價值極高的服務：</p>
+                        <table class="w-full text-sm">
+                            <tr class="border-b"><td class="py-2 font-bold">提早入住</td><td class="py-2 text-slate-500 text-right">價值 $30~$50</td></tr>
+                            <tr class="border-b"><td class="py-2 font-bold">機場接送</td><td class="py-2 text-slate-500 text-right">價值 $20~$100</td></tr>
+                            <tr class="border-b"><td class="py-2 font-bold">行政酒廊</td><td class="py-2 text-slate-500 text-right">包含餐飲價值 $80</td></tr>
+                        </table>
+                        <p class="mt-4 text-xs text-slate-400 italic font-medium">* 善用這些過濾器，能讓您的旅程總成本降低 30% 以上。</p>
+                    </div>
+
+                    <!-- 第 7 頁 -->
+                    <div class="book-page" id="p7">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">07. 溝通的力量：升等信件</h3>
+                        <p class="text-slate-700 leading-loose mb-4">即便是在自動化時代，人與人的連結依然強大。這是我們為您準備的「AI 生成升等信件模板」：</p>
+                        <div class="bg-slate-100 p-6 rounded-lg font-mono text-[10px] text-slate-600 leading-relaxed overflow-x-auto whitespace-pre-wrap">
+[飯店名稱] 團隊您好，
+
+我即將於 [日期] 入住貴飯店 (訂單編號: #XXXXXX)。我一直很期待這次的行程。由於這次是 [慶祝週年/生日/首次造訪]，若情況允許，是否能協助安排視野較佳的房型？
+
+這將讓我們的旅程更加完美。謝謝！
+                        </div>
+                    </div>
+
+                    <!-- 第 8 頁 -->
+                    <div class="book-page" id="p8">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">08. 團體訂房的特殊策略</h3>
+                        <p class="text-slate-700 leading-loose mb-6">當您一次預訂多間房時，系統可能會因為庫存緊張而自動調高平均價格。建議採取的「分段下訂法」：</p>
+                        <ol class="list-decimal ml-6 space-y-3 text-slate-700">
+                            <li>先用一組帳號預訂 1 間，測試基礎價格。</li>
+                            <li>間隔 15 分鐘後，再利用行動版 App 預訂其餘房間。</li>
+                            <li>這能有效避開電腦版網頁的「高需求加價」追蹤。</li>
+                        </ol>
+                    </div>
+
+                    <!-- 第 9 頁 -->
+                    <div class="book-page" id="p9">
+                        <h3 class="text-3xl font-black mb-8 border-b-2 pb-4 text-blue-600">09. 安全支付與防詐騙</h3>
+                        <p class="text-slate-700 leading-loose mb-6">在 2026 年，雖然技術成熟，但網路釣魚依然猖獗。請確保您遵循以下安全守則：</p>
+                        <div class="space-y-4">
+                            <div class="flex gap-4 items-center">
+                                <div class="bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">!</div>
+                                <p class="text-sm">僅在 trivago 跳轉的官方合作平台 (如 Booking.com, Expedia) 進行支付。</p>
+                            </div>
+                            <div class="flex gap-4 items-center">
+                                <div class="bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">!</div>
+                                <p class="text-sm">不要點擊任何來自非官方網域、要求更新信用卡的電子郵件連結。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第 10 頁 -->
+                    <div class="book-page text-center flex flex-col justify-center" id="p10">
+                        <h3 class="text-4xl font-black mb-6">祝您 2026 旅途愉快</h3>
+                        <p class="text-slate-500 mb-10 leading-relaxed px-10">這份指南的目的是讓您重新掌握旅行的主導權。AI 是最好的助手，但決定目的地的人永遠是您。</p>
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="text-[10px] text-blue-600 font-bold uppercase tracking-widest">Your Exclusive Promo Code</div>
+                            <div class="px-10 py-4 bg-slate-900 text-orange-400 text-3xl font-black tracking-widest rounded-xl">TRIVAGO_VIP</div>
+                        </div>
+                    </div>
+
+                    <!-- 翻頁控制 -->
+                    <div class="mt-auto pt-10 flex justify-between items-center border-t border-slate-100">
+                        <button onclick="changePage(-1)" class="flex items-center gap-2 text-slate-400 hover:text-blue-600 font-bold transition">
+                            <i class="fas fa-arrow-left"></i> PREV
+                        </button>
+                        <div class="flex gap-2">
+                            <div class="w-2 h-2 rounded-full bg-blue-600"></div>
+                            <div class="w-2 h-2 rounded-full bg-slate-200"></div>
+                            <div class="w-2 h-2 rounded-full bg-slate-200"></div>
+                        </div>
+                        <button onclick="changePage(1)" class="flex items-center gap-2 text-blue-600 hover:text-blue-800 font-bold transition">
+                            NEXT <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 銷售頁面 -->
+        <section id="sec5" class="content-section p-16">
+            <h2 class="text-4xl font-black mb-12 text-center">5. 三類分眾銷售頁面 (Sales Copy)</h2>
+            <div class="flex justify-center gap-4 mb-16">
+                <button onclick="tab('s1')" id="st1" class="tab-btn active px-8 py-3 rounded-full border-2 border-slate-200 font-bold hover:border-blue-600 transition">小資旅行</button>
+                <button onclick="tab('s2')" id="st2" class="tab-btn px-8 py-3 rounded-full border-2 border-slate-200 font-bold hover:border-blue-600 transition">高端差旅</button>
+                <button onclick="tab('s3')" id="st3" class="tab-btn px-8 py-3 rounded-full border-2 border-slate-200 font-bold hover:border-blue-600 transition">溫馨家庭</button>
+            </div>
+
+            <div id="s1" class="sale-view grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-white p-12 rounded-3xl shadow-xl">
+                <div>
+                    <h3 class="text-4xl font-black mb-6 text-blue-600 underline">預算有限，但體驗無限。</h3>
+                    <p class="text-slate-600 leading-relaxed mb-8">我們為您挑選了全台灣最具有設計感的青年旅館與商務旅店。透過我們的 AI 篩選，每晚住宿預算可以壓低在 $1,000 以下，卻能享有 9.2 分以上的清潔度評價。讓您每一塊錢都花在刀口上，省下的錢可以用來吃更多美食！</p>
+                    <ul class="space-y-3 mb-10 text-sm font-bold text-slate-500">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i> 鄰近大眾運輸系統</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i> 具備快速穩定的工作網路</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i> 社群高度評價保證</li>
+                    </ul>
+                    <button class="px-10 py-4 bg-blue-600 text-white font-black rounded-xl">探索小資首選飯店</button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1555854817-5b2260d07c4c?auto=format&fit=crop&w=600&q=80" class="rounded-3xl shadow-2xl">
+            </div>
+
+            <div id="s2" class="sale-view hidden grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-white p-12 rounded-3xl shadow-xl border-t-8 border-slate-900">
+                <div>
+                    <h3 class="text-4xl font-black mb-6">讓您的出差，成為一種享受。</h3>
+                    <p class="text-slate-600 leading-relaxed mb-8">商務旅行不該只有開會。我們精選具有行政酒廊、快速入住系統與 24 小時健身房的高端飯店。trivago 的 AI 推薦會自動過濾掉吵雜的觀光區，為您保留思考與休息的寧靜空間。同時，我們支援所有主流企業報帳系統的憑證導出。</p>
+                    <button class="px-10 py-4 bg-slate-900 text-white font-black rounded-xl">預定專業商務住宿</button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80" class="rounded-3xl shadow-2xl">
+            </div>
+
+            <div id="s3" class="sale-view hidden grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-white p-12 rounded-3xl shadow-xl border-t-8 border-orange-500">
+                <div>
+                    <h3 class="text-4xl font-black mb-6">創造孩子一輩子的回憶。</h3>
+                    <p class="text-slate-600 leading-relaxed mb-8">家庭旅行最怕「住得不方便」。我們鎖定具有兒童遊戲區、嬰兒備品完整且提供免費早餐的星級飯店。trivago 特別開發的「連通房過濾器」，讓您可以與孩子住得近，又能保有大人的私人空間。現在預訂，還能享有早鳥家庭套裝優惠。</p>
+                    <button class="px-10 py-4 bg-orange-500 text-white font-black rounded-xl">查看親子套裝方案</button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80" class="rounded-3xl shadow-2xl">
+            </div>
+        </section>
+
+        <!-- 6. 廣告文案 -->
+        <section id="sec6" class="content-section p-16">
+            <h2 class="text-4xl font-black mb-12">6. 跨平台廣告引流矩陣</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="bg-white p-10 rounded-3xl shadow-md">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="fab fa-facebook text-blue-600 text-2xl"></i>
+                        <span class="font-bold text-xs uppercase tracking-widest text-slate-400">Social Media Matrix</span>
+                    </div>
+                    <p class="text-xl font-bold mb-4">【文案 A：好奇心引導】</p>
+                    <p class="text-slate-600 italic leading-relaxed">「為什麼你朋友住的五星級飯店比你訂的青旅還便宜？😱 他們其實只是用了我們這份『AI 比價秘笈』。2026 年最新版本，限量 500 份，點擊下方連結立即領取！」</p>
+                    <hr class="my-6">
+                    <p class="text-xl font-bold mb-4">【文案 B：解決痛點】</p>
+                    <p class="text-slate-600 italic leading-relaxed">「訂房不再是賭博。透過 trivago 獨家演算法，我們幫您排除掉 90% 的無效報價。讓每一次旅行的支出都精確到位。👉 [點擊了解更多]」</p>
+                </div>
+                <div class="bg-slate-900 p-10 rounded-3xl shadow-xl text-white">
+                    <div class="flex items-center gap-2 mb-6 text-orange-400">
+                        <i class="fab fa-google text-2xl"></i>
+                        <span class="font-bold text-xs uppercase tracking-widest opacity-60">Google Search Ad</span>
+                    </div>
+                    <div class="border border-slate-700 p-6 rounded-xl">
+                        <h4 class="text-xl font-bold text-blue-400 underline mb-2">2026 飯店比價首選 - trivago | 找出真正的最低價</h4>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-4">別再手動比價了！領取我們的免費 AI 報告，揭曉如何在一秒內過濾全球 250 萬家飯店的最佳折扣。加入 1,000,000+ 聰明旅客的行列。</p>
+                        <div class="flex gap-4 text-[10px] font-bold text-slate-500 uppercase">
+                            <span>Sitelink 1: 免費電子書</span>
+                            <span>Sitelink 2: 本日優惠</span>
+                            <span>Sitelink 3: 飯店過濾技巧</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    let currentP = 1;
+    const totalP = 10;
+
+    // 導覽控制
+    function show(id) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.sidebar-item').forEach(m => m.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('m-' + id).classList.add('active');
+    }
+
+    // 名單採集觸發
+    function handleLead(e) {
+        e.preventDefault();
+        const n = document.getElementById('nameInput').value;
+        document.getElementById('clientName').innerText = n;
+        alert(`🎉 恭喜 ${n}！您的行銷自動化流程已啟動。\n請前往「4. 個人化自動回覆」查看您的第一封模擬信件。`);
+        
+        // 更新信箱狀態
+        document.getElementById('inboxEmpty').classList.add('hidden');
+        document.getElementById('newEmail').classList.remove('hidden');
+        document.getElementById('mailDot').classList.remove('hidden');
+        
+        show('sec4');
+    }
+
+    // 信箱展開
+    function openEmail() {
+        document.getElementById('newEmail').classList.remove('bg-blue-50', 'border-l-4');
+        document.getElementById('mailDot').classList.add('hidden');
+        document.getElementById('contentPlaceholder').classList.add('hidden');
+        document.getElementById('emailDetail').classList.remove('hidden');
+    }
+
+    // 電子書翻頁
+    function changePage(dir) {
+        const target = currentP + dir;
+        if (target >= 1 && target <= totalP) {
+            document.querySelectorAll('.book-page').forEach(p => p.classList.remove('active'));
+            currentP = target;
+            document.getElementById('p' + currentP).classList.add('active');
+            document.getElementById('pageNumDisplay').innerText = `PAGE ${currentP.toString().padStart(2, '0')} / 10`;
+        }
+    }
+
+    // 銷售頁 Tab 切換
+    function tab(id) {
+        document.querySelectorAll('.sale-view').forEach(v => v.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+            b.classList.add('text-slate-800');
+        });
+        document.getElementById(id).classList.remove('hidden');
+        document.getElementById('st' + id.slice(-1)).classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+    }
+
+    // 初始化第一個銷售分頁顏色
+    tab('s1');
+</script>
+
+</body>
+</html>
